@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aplikasi Absensi Siswa</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #2a5298, #1e3c72);
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .container {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 25px 35px;
+      border-radius: 15px;
+      box-shadow: 0 4px 25px rgba(0, 0, 0, 0.3);
+      width: 90%;
+      max-width: 400px;
+      text-align: center;
+      backdrop-filter: blur(6px);
+    }
+    input, select, button {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+    input, select {
+      background: #ffffff;
+      color: #000;
+    }
+    button {
+      background-color: #00c853;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      background-color: #009624;
+    }
+    #page2 { display: none; }
+  </style>
+</head>
+<body>
+  <!-- Halaman Login -->
+  <div class="container" id="loginPage">
+    <h2>Login Absensi</h2>
+    <input type="text" id="username" placeholder="Username" required />
+    <input type="password" id="password" placeholder="Password" required />
+    <button onclick="login()">Konfirmasi</button>
+    <p id="loginError" style="color:#ff6b6b;font-size:14px;"></p>
+  </div>
+
+  <!-- Halaman Absensi -->
+  <div class="container" id="page2">
+    <h2>Form Absensi</h2>
+    <form id="absensiForm">
+      <input type="text" name="NAMA SISWA" placeholder="Nama Siswa" required />
+      <input type="text" name="KELAS" placeholder="Kelas" required />
+      <input type="date" name="TANGGAL" required />
+      <select name="KETERANGAN" required>
+        <option value="">-- Pilih Keterangan --</option>
+        <option value="Hadir">Hadir</option>
+        <option value="Sakit">Sakit</option>
+        <option value="Izin">Izin</option>
+      </select>
+      <button type="submit">Kirim</button>
+    </form>
+    <p id="time"></p>
+  </div>
+
+  <script>
+    // 🟢 === GANTI BAGIAN INI SAJA ===
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbw4RgfsAfxyE06x_jF4cSLrzAOLDkr5Hmfh8ohJth-30WsOaqUlJWT-ULrCUtPL6EwR/exec';
+    // 🔺 Ganti teks di atas dengan URL hasil "Deploy" dari Google Apps Script kamu
+
+    const form = document.getElementById('absensiForm');
+    const loginPage = document.getElementById('loginPage');
+    const page2 = document.getElementById('page2');
+    const loginError = document.getElementById('loginError');
+
+    // Fungsi Login
+    function login() {
+      const user = document.getElementById("username").value;
+      const pass = document.getElementById("password").value;
+
+      if (user === "Dayone" && pass === "Dayone123") {
+        loginPage.style.display = "none";
+        page2.style.display = "block";
+      } else {
+        loginError.textContent = "Username atau Password salah!";
+      }
+    }
+
+    // Kirim data ke Google Sheet
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      fetch(scriptURL, {
+        method: 'POST',
+        body: new FormData(form)
+      })
+      .then(response => response.text())
+      .then(result => {
+        if (result.includes("Sukses")) {
+          alert("✅ Data absensi berhasil dikirim!");
+          form.reset();
+        } else {
+          alert("⚠️ Gagal mengirim data. Pastikan Apps Script kamu benar.");
+        }
+      })
+      .catch(error => {
+        alert("❌ Gagal mengirim data. Periksa URL atau koneksi internet kamu.");
+        console.error('Error:', error);
+      });
+    });
+
+    // Jam real-time
+    setInterval(() => {
+      const now = new Date();
+      document.getElementById('time').textContent =
+        "Waktu saat ini: " + now.toLocaleTimeString();
+    }, 1000);
+  </script>
+</body>
+</html>
